@@ -18,7 +18,7 @@ function fresh(n,settings,rotate=true){
   const count=n===2?4:n===4?2:side===1?4:3
   return {side,level:settings[side],pieces:starts[side].slice(count===2?1:0,count===2?3:count)}
  })
- return {players,i:0,turn:1,block:symbols[Math.floor(Math.random()*4)],rotate,view:0,passes:0,sound:game?.sound??true}
+ return {players,i:0,turn:1,block:symbols[Math.floor(Math.random()*4)],rotate,view:0,sound:game?.sound??true}
 }
 try{game=JSON.parse(localStorage.getItem(key))}catch{}
 game ||= fresh(2,[0,0,2,0])
@@ -95,14 +95,33 @@ function render(){
   show(`<h2>${game.end}</h2><p>Vuoroja yhteensä ${turn}</p><button id="again" class="gold">Uusi peli</button> <button id="look">Näytä lauta</button>`)
   $('again').onclick=setup;$('look').onclick=()=>modal.close()
  }else if(game.change){
-  show('<h2>Valitse uusi este</h2><p>Valitse symboli, jonka ruutuihin ei voi enää siirtyä.</p><div class="choices">'+symbols.filter(t=>t!==block).map(t=>`<button data-t="${t}">${token(t)}${labels[t]}</button>`).join('')+'</div>')
-  modal.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{modal.close();game.block=b.dataset.t;game.change=false;advance()})
+  offerBlock(false)
  }else if(game.pass){
   show(`<h2>Anna iPad pelaajalle</h2><h2 style="color:${paint[who.side]}">${colors[who.side]}</h2><button class="gold" id="ready">Aloita vuoro</button>`)
   $('ready').onclick=()=>{game.pass=false;game.view=game.rotate?who.side:0;resume()}
  }else if(!moves.length){
-  timer=setTimeout(()=>{if(++game.passes>=players.length){game.end='Tasapeli';render()}else advance()},1400)
+  // Without a blocked symbol, only permanent obstructions remain.
+  if(players.every((_,j)=>!legal(players,j,null).length)){
+   game.end='Tasapeli';render()
+  }else if(who.level){
+   $('turn').querySelector('span').textContent='Ei siirtoja · AI vaihtaa esteen'
+   timer=setTimeout(()=>finishBlock(chooseBlock(players,i,block)),1200)
+  }else offerBlock(true)
  }else if(who.level)timer=setTimeout(()=>move(choose(players,i,block,moves)),850)
+}
+function offerBlock(stuck){
+ const title=stuck?'Ei sallittuja siirtoja':'Valitse uusi este'
+ const hint=stuck?'Voit vaihtaa esteen siirron sijasta. Sen jälkeen vuoro siirtyy seuraavalle.':'Valitse symboli, jonka ruutuihin ei voi enää siirtyä.'
+ const choices=symbols.filter(t=>t!==game.block).map(t=>`<button data-t="${t}">${token(t)}${labels[t]}</button>`).join('')
+ show(`<h2>${title}</h2><p>${hint}</p><div class="choices">${choices}</div>${stuck?'<button id="skip">Pidä nykyinen este</button>':''}`)
+ modal.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>finishBlock(b.dataset.t))
+ if(stuck)$('skip').onclick=()=>finishBlock(game.block)
+}
+function finishBlock(tile){
+ modal.close()
+ game.block=tile
+ game.change=false
+ advance()
 }
 function advance(){
 
@@ -125,7 +144,7 @@ async function move({from,to,tile}){
   try{await piece.animate([{transform:'none'},{transform:`translate(${x*cell.width}px,${y*cell.height}px)`}],{duration:280,easing:'ease-in-out'}).finished}catch{}
  }
  who.pieces[who.pieces.indexOf(from)]=to
- game.passes=0;game.last=[from,to];selected=null;moving=false
+ game.last=[from,to];selected=null;moving=false
  tone(progress(to,who.side)===9?820:445)
  if(who.pieces.every(p=>progress(p,who.side)===9)){
   game.end=colors[who.side]+' voitti!';render()
@@ -194,7 +213,8 @@ $('help').onclick=()=>{
  <p>Vie kaikki toteemisi vastakkaiselle reunalle ennen muita. Perille päässyt toteemi lukittuu ja saa merkin ✓.</p>
  <h3>Siirtäminen</h3><p>Napauta omaa toteemia ja sitten korostettua ruutua. Liiku vaaka- tai pystysuoraan haluamasi matka. Toisten ja omien nappuloiden sekä estesymbolin kohdalle tai yli ei saa siirtyä. Estetystä ruudusta saa lähteä.</p>
  <h3>Erikoisruutu ✳</h3><p>Kun pysähdyt harmaaseen ruutuun, valitse yksi kolmesta muusta symbolista uudeksi esteeksi. Vaihto edellyttää uutta siirtoa.</p>
- <h3>Vuorot</h3><p>Valitse nuorin pelaaja aloittajaksi. Vuoro kiertää myötäpäivään. Jos siirtoa ei ole, vuoro ohitetaan. Jos kukaan ei voi liikkua, peli päättyy tasan.</p>
+ <h3>Vuorot</h3><p>Valitse nuorin pelaaja aloittajaksi. Vuoro kiertää myötäpäivään.</p>
+ <h3>Jos et pääse liikkumaan</h3><p>Voit vaihtaa estesymbolin siirron sijasta tai pitää nykyisen esteen. Vuoro siirtyy sen jälkeen seuraavalle. Myös tekoäly voi vaihtaa esteen. Peli päättyy tasan vain, jos kukaan ei voisi liikkua millään estesymbolilla.</p>
  <p>Valitse Uusi peli vaihtaaksesi pelaajia. Peli tallentuu automaattisesti tälle laitteelle.</p><button id="close" class="gold">Jatka peliä</button>`)
  $('close').onclick=resume
 }

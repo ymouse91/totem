@@ -39,6 +39,20 @@ function score(m,s){
 function best(list,value){
  return list.reduce((v,m)=>Math.max(v,value(m)),0)
 }
+function chooseBlock(players,i,block){
+ const next=(i+1)%players.length
+ const {level,side}=players[i]
+ let high=-Infinity, pick
+ for(const tile of symbols.filter(t=>t!==block)){
+  const future=legal(players,i,tile)
+  const replies=legal(players,next,tile)
+  const value=best(future,m=>score(m,side))+future.length
+   -best(replies,m=>score(m,players[next].side))*(level-1)*.35
+   +Math.random()*(level===1?40:3)
+  if(value>high){ high=value; pick=tile }
+ }
+ return pick
+}
 function choose(players,i,block,moves){
  const {level,side}=players[i], next=(i+1)%players.length
  let high=-Infinity, pick
