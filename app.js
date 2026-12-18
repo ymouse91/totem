@@ -8,6 +8,7 @@ const pawn=s=>`<i style="color:${paint[s]}">${svg('pawn')}</i>`
 const token=t=>`<b class="${t}">${svg(t)}</b>`
 const modal=$('modal'), board=$('board')
 const key='totem-1'
+const version='v8'
 let game, selected, timer, audio, moving=false
 function save(){
  try{localStorage.setItem(key,JSON.stringify(game))}catch{}
@@ -236,7 +237,8 @@ $('help').onclick=()=>{
  <h3>Erikoisruutu ✳</h3><p>Kun pysähdyt harmaaseen ruutuun, valitse yksi kolmesta muusta symbolista uudeksi esteeksi. Vaihto edellyttää uutta siirtoa.</p>
  <h3>Vuorot</h3><p>Valitse nuorin pelaaja aloittajaksi. Vuoro kiertää myötäpäivään.</p>
  <h3>Jos et pääse liikkumaan</h3><p>Voit vaihtaa estesymbolin siirron sijasta tai pitää nykyisen esteen. Vuoro siirtyy sen jälkeen seuraavalle. Myös tekoäly voi vaihtaa esteen. Peli päättyy tasan vain, jos kukaan ei voisi liikkua millään estesymbolilla.</p>
- <p>Valitse Uusi peli vaihtaaksesi pelaajia. Peli tallentuu automaattisesti tälle laitteelle.</p><button id="close" class="gold">Jatka peliä</button>`)
+ <p>Valitse Uusi peli vaihtaaksesi pelaajia. Peli tallentuu automaattisesti tälle laitteelle.</p>
+ <footer><button id="close" class="gold">Jatka peliä</button><small>Totem ${version}</small></footer>`)
  $('close').onclick=resume
 }
 // iPad can restore the old viewport before finishing a rotation or app switch.
