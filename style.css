@@ -53,8 +53,13 @@ p{line-height:1.45}
 #options{margin-bottom:16px}
 input{width:22px;height:22px;vertical-align:middle;accent-color:#e8ae52}
 select{font-size:16px;background:#291610}
-@media(max-height:760px) and (orientation:landscape){
- main,header,aside{gap:8px}h1{font-size:36px}#turn,#block,.row{padding:7px}#block b{width:44px}.row i{height:35px}#turn strong{font-size:25px}aside{overflow:auto;justify-content:safe center}
+main{height:var(--visible-height,100dvh)}
+dialog{max-height:calc(var(--visible-height,100dvh) - var(--top) - var(--bottom))}
+@media(orientation:landscape){
+ aside{min-height:0;overflow:auto;justify-content:safe center}
+}
+@media(orientation:landscape){
+ .compact :is(main,header,aside){gap:8px}.compact h1{font-size:36px}.compact :is(#turn,#block,.row){padding:7px}.compact #block b{width:44px}.compact .row i{height:35px}.compact #turn strong{font-size:25px}
 }
 @media(orientation:portrait),(max-width:680px){
  main{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto;gap:16px}

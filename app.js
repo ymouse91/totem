@@ -198,6 +198,35 @@ $('help').onclick=()=>{
  <p>Valitse Uusi peli vaihtaaksesi pelaajia. Peli tallentuu automaattisesti tälle laitteelle.</p><button id="close" class="gold">Jatka peliä</button>`)
  $('close').onclick=resume
 }
+// iPad can restore the old viewport before finishing a rotation or app switch.
+// Only resize the layout; rendering the game here would restart turn timers.
+function fitViewport(){
+ const viewport=window.visualViewport
+ if(document.hidden||(viewport&&viewport.scale>1.01))return
+ const heights=[innerHeight,viewport?.height]
+ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+  const short=Math.min(screen.width,screen.height)
+  const long=Math.max(screen.width,screen.height)
+  heights.push(innerWidth>short?short:long)
+ }
+ const height=Math.floor(Math.min(...heights.filter(h=>h>0)))
+ if(!Number.isFinite(height))return
+ const root=document.documentElement
+ root.style.setProperty('--visible-height',height+'px')
+ root.classList.toggle('compact',height<=820&&innerWidth>height)
+}
+let frame,early,late
+function refit(){
+ cancelAnimationFrame(frame)
+ clearTimeout(early);clearTimeout(late)
+ frame=requestAnimationFrame(fitViewport)
+ early=setTimeout(fitViewport,200)
+ late=setTimeout(fitViewport,850)
+}
+for(const event of ['pageshow','focus','resize','orientationchange'])window.addEventListener(event,refit)
+document.addEventListener('visibilitychange',refit)
+window.visualViewport?.addEventListener('resize',refit)
+fitViewport()
 render()
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js')
 
