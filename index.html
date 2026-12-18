@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#261610">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Totem">
+<title>Totem</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="180.png">
+<link rel="icon" href="192.png">
+<link rel="stylesheet" href="style.css">
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="Y" viewBox="0 0 64 64"><circle cx="32" cy="32" r="15"/><circle cx="32" cy="32" r="5" fill="currentColor"/><path d="M32 6v8m0 36v8M6 32h8m36 0h8M14 14l6 6m24 24 6 6M14 50l6-6m24-24 6-6M22 8l3 7m14 34 3 7M8 22l7 3m34 14 7 3M8 42l7-3m34-14 7-3M22 56l3-7m14-34 3-7"/></symbol>
+<symbol id="W" viewBox="0 0 64 64"><path d="M7 23q6 9 13 0t13 0 13 0 12 0M7 39q6 9 13 0t13 0 13 0 12 0"/></symbol>
+<symbol id="G" viewBox="0 0 64 64"><path d="M32 7v49M21 21l11-12 11 12M20 31l12-12 12 12M20 42l12-12 12 12M14 23v27M6 33l8-10 5 5M6 43l8-10 5 5M50 23v27M45 28l5-5 8 10M45 38l5-5 8 10"/></symbol>
+<symbol id="R" viewBox="0 0 64 64"><path fill="currentColor" stroke-width="1" d="M8 32l6 1q8-5 21-2l8-10 10 1 5 6-9-1-6 12 4 14h-3l-7-13-3 13h-2V40l-11-1 1 14h-3l-3-12-7 12H6l6-17Z"/><path d="M45 23Q31 20 30 9m9 11-2-12m9 14V8m0 10 8-7"/></symbol>
+<symbol id="X" viewBox="0 0 64 64"><path d="M32 6v52M6 32h52M14 14l36 36m0-36L14 50"/></symbol>
+<symbol id="pawn" viewBox="0 0 60 72" stroke="#31160d" stroke-width="1.5" stroke-linejoin="round"><path fill="currentColor" d="M5 10l14-6h36v16l-9 5q-9 11-2 23l1 14-10 6H14l-1-14q8-14 0-27H5Z"/><path fill="#fff" opacity=".38" d="M5 10l14-6h36l-11 6ZM6 11h37v4H6Z"/><path fill="#180500" opacity=".38" d="M44 10l11-6v16l-9 5q-9 11-2 23l1 14-10 6V51q-7-14 0-24H13v-3h31Z"/><path fill="none" stroke="#fff9" stroke-width="3" d="M17 29q6 10 0 24v11"/></symbol>
+</defs></svg>
+<main>
+<header><h1>TO<svg viewBox="0 0 60 72"><use href="#pawn"/></svg>EM</h1><nav>
+<button id="sound" aria-label="Äänet"></button><button id="help" aria-label="Ohjeet">?</button><button id="new">Uusi peli</button>
+</nav></header>
+<section><div id="board"></div></section>
+<aside>
+<div id="turn"></div>
+<div id="block"></div>
+<div id="players"></div>
+</aside>
+</main>
+<dialog id="modal"></dialog>
+<script src="rules.js"></script><script src="app.js"></script>
+</body></html>
