@@ -23,24 +23,36 @@ function fresh(n,settings,rotate=true){
 try{game=JSON.parse(localStorage.getItem(key))}catch{}
 game ||= fresh(2,[0,0,2,0])
 const current=()=>game.players[game.i]
-function tone(freq){
- if(!game.sound||!audio)return
+function unlockAudio(){
+ const Context=window.AudioContext||window.webkitAudioContext
+ if(!Context||!game.sound)return
+ try{
+  if(!audio||audio.state==='closed')audio=new Context()
+  if(audio.state!=='running')audio.resume().catch(()=>{})
+ }catch{audio=null}
+}
+// Start playback within the tap and recover after returning from the background.
+document.addEventListener('touchend',unlockAudio,{capture:true,passive:true})
+document.addEventListener('click',unlockAudio,true)
+function tone(freq,duration=.32){
+ if(!game.sound||!audio||audio.state==='closed')return
+ const now=audio.currentTime
  const osc=audio.createOscillator(), gain=audio.createGain()
  osc.frequency.value=freq
- gain.gain.setValueAtTime(.12,audio.currentTime)
- gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.19)
+ gain.gain.setValueAtTime(0,now)
+ gain.gain.linearRampToValueAtTime(.29,now+.009)
+ gain.gain.exponentialRampToValueAtTime(.14,now+duration*.45)
+ gain.gain.exponentialRampToValueAtTime(.001,now+duration)
  osc.connect(gain).connect(audio.destination)
- osc.start();osc.stop(audio.currentTime+.2)
+ osc.start(now);osc.stop(now+duration)
 }
-document.addEventListener('pointerdown',()=>{
- if(window.AudioContext)audio ||= new AudioContext()
- if(audio?.state==='suspended')audio.resume()
-})
 $('sound').onclick=()=>{
- game.sound=!game.sound;save();soundIcon();tone(550)
+ game.sound=!game.sound;save();soundIcon()
+ if(game.sound){unlockAudio();tone(660,.55)}
 }
 function soundIcon(){
  $('sound').setAttribute('aria-pressed',game.sound)
+ $('sound').setAttribute('aria-label',game.sound?'Mykistä äänet':'Ota äänet käyttöön')
  $('sound').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3Z M16 8${game.sound?'q4 4 0 8M19 5q7 7 0 14':'l7 8m0-8-7 8'}"/></svg>`
 }
 function show(html){
@@ -106,7 +118,7 @@ async function move({from,to,tile}){
  const who=current(), piece=board.querySelector(`[data-p="${from}"] i`)
  const a=position(from), b=position(to)
  piece.parentNode.style.zIndex=5
- tone(310)
+ tone(420)
  if(piece.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const x=b%10-a%10,y=Math.floor(b/10)-Math.floor(a/10)
   const cell=piece.parentNode.getBoundingClientRect()
