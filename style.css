@@ -44,6 +44,18 @@ strong{display:block;font: bold 24px Georgia,serif}
 .row strong,select{margin-left:auto}
 dialog{background:linear-gradient(135deg,#492c20,#261510);color:inherit;border:1px solid #b98752;box-shadow:0 12px 70px #100703;border-radius:20px;padding:24px;width:min(460px,100% - var(--left) - var(--right));max-height:calc(100dvh - var(--top) - var(--bottom));inset:var(--top) var(--right) var(--bottom) var(--left);overscroll-behavior:contain}
 dialog::backdrop{background:#100605ad}
+dialog.blockPicker{
+ --x-limit:calc((100vw - var(--left) - var(--right) - 100%) / 2);
+ --y-limit:calc((var(--visible-height,100dvh) - var(--top) - var(--bottom) - 100%) / 2);
+ transform:translate(clamp(calc(-1 * var(--x-limit)),var(--dx,0px),var(--x-limit)),clamp(calc(-1 * var(--y-limit)),var(--dy,0px),var(--y-limit)));
+}
+.blockPicker::backdrop{background:#10060522}
+.handle{touch-action:none;cursor:grab;color:#eed1aa}
+.handle::before{content:"";display:block;width:46px;height:5px;border-radius:4px;background:#d5ab73;margin:0 auto 10px}
+.handle h2{margin-bottom:5px}
+.blockPicker.dragging{opacity:.07}
+.dragging .handle{cursor:grabbing}
+.dragging::backdrop{background:transparent}
 dialog h2{margin-bottom:18px}
 p{line-height:1.45}
 .choices{margin:16px 0}

@@ -57,6 +57,9 @@ function soundIcon(){
 }
 function show(html){
  clearTimeout(timer)
+ modal.classList.remove('blockPicker','dragging')
+ modal.style.removeProperty('--dx')
+ modal.style.removeProperty('--dy')
  modal.innerHTML=html
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
@@ -113,7 +116,25 @@ function offerBlock(stuck){
  const title=stuck?'Ei sallittuja siirtoja':'Valitse uusi este'
  const hint=stuck?'Voit vaihtaa esteen siirron sijasta. Sen jälkeen vuoro siirtyy seuraavalle.':'Valitse symboli, jonka ruutuihin ei voi enää siirtyä.'
  const choices=symbols.filter(t=>t!==game.block).map(t=>`<button data-t="${t}">${token(t)}${labels[t]}</button>`).join('')
- show(`<h2>${title}</h2><p>${hint}</p><div class="choices">${choices}</div>${stuck?'<button id="skip">Pidä nykyinen este</button>':''}`)
+ show(`<div class="handle"><h2>${title}</h2><small>Pidä pohjassa nähdäksesi laudan tai vedä siirtääksesi ikkunaa.</small></div><p>${hint}</p><div class="choices">${choices}</div>${stuck?'<button id="skip">Pidä nykyinen este</button>':''}`)
+ modal.classList.add('blockPicker')
+ const handle=modal.querySelector('.handle')
+ handle.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  handle.setPointerCapture(e.pointerId)
+  const {left,top}=modal.getBoundingClientRect()
+  const dx=left-modal.offsetLeft-e.clientX, dy=top-modal.offsetTop-e.clientY
+  modal.classList.add('dragging')
+  handle.onpointermove=move=>{
+   if(move.pointerId!==e.pointerId)return
+   modal.style.setProperty('--dx',dx+move.clientX+'px')
+   modal.style.setProperty('--dy',dy+move.clientY+'px')
+  }
+  handle.onlostpointercapture=()=>{
+   handle.onpointermove=null
+   modal.classList.remove('dragging')
+  }
+ }
  modal.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>finishBlock(b.dataset.t))
  if(stuck)$('skip').onclick=()=>finishBlock(game.block)
 }
