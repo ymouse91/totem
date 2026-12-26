@@ -8,7 +8,7 @@ const pawn=s=>`<i style="color:${paint[s]}">${svg('pawn')}</i>`
 const token=t=>`<b class="${t}">${svg(t)}</b>`
 const modal=$('modal'), board=$('board')
 const key='totem-1'
-const version='v8'
+const version='v9'
 let game, selected, timer, audio, moving=false
 function save(){
  try{localStorage.setItem(key,JSON.stringify(game))}catch{}
@@ -255,6 +255,7 @@ function fitViewport(){
  const height=Math.floor(Math.min(...heights.filter(h=>h>0)))
  if(!Number.isFinite(height))return
  const root=document.documentElement
+ root.classList.toggle('ios-standalone',navigator.standalone===true)
  root.style.setProperty('--visible-height',height+'px')
  root.classList.toggle('compact',height<=820&&innerWidth>height)
 }
