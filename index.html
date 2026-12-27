@@ -64,11 +64,19 @@
  routes.innerHTML=`<p>Valitse yhteys. Moninpeli avautuu selaimessa QNAPilla. Paikallinen peli säilyy.</p>
  <a id="homePlay" target="_blank" rel="noopener noreferrer">Kotiverkko</a>
  <a id="tailPlay" target="_blank" rel="noopener noreferrer">Tailscale</a>
- <details><summary>Palvelimen osoitteet</summary><p>Anna IP-osoitteet ilman porttia. Asetukset tallentuvat tälle laitteelle.</p>
+ <details><summary>Palvelimen osoitteet</summary><p>Anna IP-osoitteet ilman porttia. Pilkku muuttuu automaattisesti pisteeksi. Asetukset tallentuvat tälle laitteelle.</p>
  <label>Kotiverkon IP-osoite<input id="homeIP" inputmode="decimal" autocomplete="off"></label>
  <label>Tailscale-IP-osoite<input id="tailIP" inputmode="decimal" autocomplete="off"></label>
  <button id="saveIP">Tallenna</button><p role="status" id="ipStatus"></p></details>`
  const fields=['homeIP','tailIP'].map(id=>document.getElementById(id))
+ for(const field of fields){
+  field.addEventListener('input',()=>{
+   if(!field.value.includes(','))return
+   const {selectionStart,selectionEnd}=field
+   field.value=field.value.replaceAll(',','.')
+   field.setSelectionRange(selectionStart,selectionEnd)
+  })
+ }
  const links=['homePlay','tailPlay'].map(id=>document.getElementById(id))
  const details=routes.querySelector('details')
  function valid(ip){
